@@ -1,0 +1,70 @@
+{
+  "name": "mentor-chat",
+  "displayName": "Mentor Chat",
+  "description": "A multi-agent CLI-based chat extension for VS Code",
+  "version": "0.0.2",
+  "engines": {
+    "vscode": "^1.74.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onChatParticipant:mentor.chat",
+    "onCommand:mentor.selectAgent"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "configuration": {
+      "title": "Mentor Chat",
+      "properties": {
+        "mentor.agents.gemini.path": {
+          "type": "string",
+          "default": "gemini",
+          "description": "Path to the Gemini CLI executable"
+        },
+        "mentor.agents.codex.path": {
+          "type": "string",
+          "default": "codex",
+          "description": "Path to the Codex CLI executable"
+        },
+        "mentor.agents.qwen.path": {
+          "type": "string",
+          "default": "qwen",
+          "description": "Path to the Qwen-Code CLI executable"
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "mentor.selectAgent",
+        "title": "Mentor: Select Agent",
+        "category": "Mentor"
+      }
+    ],
+    "chatParticipants": [
+      {
+        "id": "mentor.chat",
+        "name": "mentor",
+        "fullName": "Mentor (Multi-Agent)",
+        "description": "Chat with local CLI AI agents",
+        "isSticky": true,
+        "commands": [
+          { "name": "useGemini", "description": "Switch to Gemini CLI" },
+          { "name": "useCodex",  "description": "Switch to Codex CLI" },
+          { "name": "useQwen",   "description": "Switch to Qwen-Code" }
+        ]
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.74.0",
+    "@types/node": "16.x",
+    "typescript": "^4.9.4"
+  }
+}
