@@ -16,7 +16,12 @@ export function activate(context: vscode.ExtensionContext) {
 	});
 	
 	// Register the chat participant
-	const provider = vscode.chat.createChatParticipant('mentor.chat', async (request: any, chatContext: any, stream: any, token: any) => {
+	const handler: vscode.ChatRequestHandler = async (
+		request: vscode.ChatRequest,
+		context: vscode.ChatContext,
+		stream: vscode.ChatResponseStream,
+		token: vscode.CancellationToken
+	): Promise<any> => {
 		if (request.command) {
 			switch (request.command) {
 				case 'useGemini':
@@ -51,8 +56,9 @@ export function activate(context: vscode.ExtensionContext) {
 		const args = [...(agent.defaultArgs || []), `"${request.prompt}"`];
 		
 		// Run the agent
-		await runAgent(cmd, args, context, stream, token);
-	});
+		await runAgent(cmd, args, stream, token);
+	};
+	const provider = vscode.chat.createChatParticipant('mentor.chat', handler);
 	
 	// Register a command to select agent via QuickPick
 	const selectAgentCommand = vscode.commands.registerCommand('mentor.selectAgent', async () => {
@@ -80,9 +86,8 @@ export function activate(context: vscode.ExtensionContext) {
 async function runAgent(
 	cmd: string, 
 	args: string[], 
-	context: vscode.ExtensionContext, 
-	stream: any, 
-	token: any
+	stream: vscode.ChatResponseStream,
+	token: vscode.CancellationToken
 ): Promise<void> {
 	// Spawn the process
 	const proc: ChildProcess = spawn(cmd, args, { 
